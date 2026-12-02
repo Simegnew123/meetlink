@@ -217,16 +217,37 @@
     updateParticipantCount();
   }
   socket.on('signal-offer', async ({from, fromName, sdp}) => {
+    // The peer record may already exist (created by peer-joined with pc:null),
+    // or this offer may arrive first — in both cases make sure the PC exists.
     let peer = peers.get(from);
-    if (!peer) { const pc = createPC(from); peer = {pc, name:fromName||'Guest', video:true, audio:true, screen:false}; peers.set(from, peer);
-      if (!getTile(from)) videoGrid.appendChild(createTile(from, fromName||'Guest').el); updateParticipantCount(); }
+    if (!peer) { peer = {name:fromName||'Guest', video:true, audio:true, screen:false}; peers.set(from, peer); }
+    if (!peer.pc) peer.pc = createPC(from);
+    if (!getTile(from)) videoGrid.appendChild(createTile(from, peer.name).el); updateParticipantCount();
     try { await peer.pc.setRemoteDescription(new RTCSessionDescription(sdp));
       const ans = await peer.pc.createAnswer(); await peer.pc.setLocalDescription(ans);
       socket.emit('signal-answer', {to:from, sdp:ans}); }
     catch(err) { console.error('Offer handling failed:', err); }
   });
   socket.on('signal-answer', async ({from, sdp}) => { const p=peers.get(from); if(!p)return; try{await p.pc.setRemoteDescription(new RTCSessionDescription(sdp));}catch(e){console.error(e);} });
-  socket.on('signal-ice', async ({from, candidate}) => { const p=peers.get(from); if(!p)return; try{await p.pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.error(e);} });
+  socket.on('signal-ice', async ({from, candidate}) => {
+    // Defensive: create the peer/PC if candidates somehow arrive first.
+    let p = peers.get(from);
+    if (!p) { p = {name:'Guest', video:true, audio:true, screen:false}; peers.set(from, p); }
+    if (!p.pc) p.pc = createPC(from);
+    try { await p.pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch(e){console.error(e);}
+  });
+
+  // Re-negotiate all stable connections (used for screen share track swaps).
+  async function renegotiateAll() {
+    for (const [peerId, peer] of peers) {
+      if (!peer?.pc || peer.pc.signalingState !== 'stable' || peer.pc.connectionState === 'failed') continue;
+      try {
+        const offer = await peer.pc.createOffer();
+        await peer.pc.setLocalDescription(offer);
+        socket.emit('signal-offer', {to: peerId, fromName: MY_NAME, sdp: offer});
+      } catch(e) { console.error('Renegotiate failed:', e); }
+    }
+  }
 
   // ═══ Room events ════════════════════════════
   socket.on('peer-joined', ({peerId, name}) => {
@@ -328,6 +349,7 @@
         const t = getTile(socket.id); if (t) { t.classList.add('tile--screen'); t.querySelector('video').srcObject = screenStream; }
         const st = screenStream.getVideoTracks()[0];
         peers.forEach(p => { const s = p.pc?.getSenders().find(x => x.track?.kind==='video'); if (s) s.replaceTrack(st); });
+        await renegotiateAll();
         st.onended = () => stopScreenShare();
         socket.emit('screen-share', {sharing:true});
       } catch(err) { console.warn('Screen share failed:', err); }
@@ -344,6 +366,7 @@
     }
     const restore = bgProcessTrack || originalVideoTrack;
     peers.forEach(p => { const s = p.pc?.getSenders().find(x => x.track?.kind==='video'); if (s && restore) s.replaceTrack(restore); });
+    renegotiateAll();
     socket.emit('screen-share', {sharing:false});
   }
   leaveBtn.addEventListener('click', () => {
@@ -364,7 +387,7 @@
 
   // ═══ Copy link ══════════════════════════════
   copyLinkBtn.addEventListener('click', () => {
-    const link = `${location.origin}/room.html?code=${ROOM_CODE}`;
+    const link = `${location.origin}/room.html?code=${ROOM_CODE}&name=${encodeURIComponent(MY_NAME)}`;
     navigator.clipboard?.writeText(link).then(() => showToast('Link copied')).catch(() => showToast('Could not copy'));
   });
 
