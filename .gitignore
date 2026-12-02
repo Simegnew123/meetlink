@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Deploy/build artifacts
+dist/
+build/
+
+# Local HTTPS certs (dev only — never commit private keys!)
+certs/
+
+# Logs & temp
+*.log
+tunnel-output.txt
+tunnel-error.txt
+
+# Environment files
+.env
+.env.*

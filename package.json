@@ -1,0 +1,31 @@
+{
+  "name": "meetlink",
+  "version": "1.0.0",
+  "description": "WebRTC-based video conferencing platform — peer-to-peer video calls, chat, and screen sharing",
+  "main": "server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "certs": "node make-cert.mjs"
+  },
+  "keywords": [
+    "webrtc",
+    "video-conference",
+    "socket.io",
+    "realtime"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "selfsigned": "^5.5.0",
+    "socket.io-client": "^4.8.4"
+  }
+}

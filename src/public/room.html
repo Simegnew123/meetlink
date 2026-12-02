@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting — MeetLink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/room.css" />
+</head>
+<body class="room-body">
+  <!-- ── Top bar ─────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar__left">
+      <span class="logo logo--sm">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+        </svg>
+      </span>
+      <span class="topbar__title">MeetLink</span>
+      <span class="topbar__sep">|</span>
+      <span class="topbar__room" id="roomCodeLabel">·····</span>
+      <button id="copyLinkBtn" class="chip" title="Copy invite link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Copy link</span>
+      </button>
+      <!-- E2EE badge -->
+      <span class="topbar__badge topbar__badge--e2ee" id="e2eeBadge" hidden>🔒 E2EE</span>
+      <!-- Recording indicator -->
+      <span class="topbar__badge topbar__badge--rec" id="recIndicator" hidden>
+        <span class="rec-dot"></span> REC
+      </span>
+    </div>
+    <div class="topbar__right">
+      <span class="topbar__timer" id="meetingTimer">00:00</span>
+      <button id="participantsBtn" class="chip chip--toggle" title="Participants">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span id="participantCount">1</span>
+      </button>
+      <button id="chatBtn" class="chip chip--toggle" title="Chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Main area ───────────────────────────── -->
+  <main class="stage">
+    <!-- Video grid -->
+    <section class="videogrid" id="videoGrid"></section>
+
+    <!-- ── Connecting overlay ───────────────── -->
+    <div class="overlay" id="connectingOverlay">
+      <div class="spinner"></div>
+      <p>Connecting to meeting…</p>
+    </div>
+
+    <!-- ── Reactions float layer ────────────── -->
+    <div class="reactions-layer" id="reactionsLayer"></div>
+
+    <!-- ── Waiting room overlay ─────────────── -->
+    <div class="overlay overlay--waiting" id="waitingOverlay" hidden>
+      <div class="waiting-card">
+        <div class="waiting-card__icon">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <h2>Waiting to join</h2>
+        <p>The host has been notified and will let you in shortly.</p>
+        <div class="waiting-card__spinner"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- ── Password prompt overlay ──────────── -->
+    <div class="overlay overlay--password" id="passwordOverlay" hidden>
+      <div class="password-card">
+        <div class="password-card__icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <h2>Password required</h2>
+        <p>This meeting is password-protected.</p>
+        <input id="passwordPromptInput" type="password" placeholder="Enter password" autocomplete="off" />
+        <div id="passwordError" class="password-card__error" hidden></div>
+        <button id="passwordSubmitBtn" class="btn btn--primary">Join</button>
+      </div>
+    </div>
+
+    <!-- ── Error / kicked overlay ───────────── -->
+    <div class="overlay overlay--error" id="errorOverlay" hidden>
+      <div class="error-card">
+        <h2 id="errorTitle">Something went wrong</h2>
+        <p id="errorText"></p>
+        <a href="/" class="btn btn--primary">Back to home</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Control bar ─────────────────────────── -->
+  <footer class="controls">
+    <div class="controls__left">
+      <button id="muteBtn" class="ctrl ctrl--mic" title="Mute / unmute">
+        <svg class="icon-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <svg class="icon-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span class="ctrl__label">Mute</span>
+      </button>
+
+      <button id="videoBtn" class="ctrl ctrl--cam" title="Camera on / off">
+        <svg class="icon-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <svg class="icon-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span class="ctrl__label">Video</span>
+      </button>
+    </div>
+
+    <div class="controls__center">
+      <button id="screenBtn" class="ctrl ctrl--screen" title="Share screen">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span class="ctrl__label">Share</span>
+      </button>
+
+      <button id="reactionBtn" class="ctrl ctrl--react" title="Send reaction">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        <span class="ctrl__label">React</span>
+      </button>
+
+      <button id="bgBtn" class="ctrl ctrl--bg" title="Virtual background">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span class="ctrl__label">BG</span>
+      </button>
+
+      <button id="recordBtn" class="ctrl ctrl--record" title="Record meeting">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        <span class="ctrl__label">Record</span>
+      </button>
+    </div>
+
+    <!-- Reaction emoji picker popup -->
+    <div class="popup popup--reactions" id="reactionPopup" hidden>
+      <button class="emoji-btn" data-emoji="👍">👍</button>
+      <button class="emoji-btn" data-emoji="❤️">❤️</button>
+      <button class="emoji-btn" data-emoji="😂">😂</button>
+      <button class="emoji-btn" data-emoji="🎉">🎉</button>
+      <button class="emoji-btn" data-emoji="👏">👏</button>
+      <button class="emoji-btn" data-emoji="🔥">🔥</button>
+      <button class="emoji-btn" data-emoji="😮">😮</button>
+      <button class="emoji-btn" data-emoji="🤔">🤔</button>
+    </div>
+
+    <!-- Virtual background dropdown -->
+    <div class="popup popup--bg" id="bgPopup" hidden>
+      <button class="bg-option" data-bg="none">No background</button>
+      <button class="bg-option" data-bg="blur">Blur</button>
+      <button class="bg-option" data-bg="image">Image…</button>
+      <input type="file" id="bgImageInput" accept="image/*" hidden />
+    </div>
+
+    <div class="controls__right">
+      <button id="leaveBtn" class="ctrl ctrl--leave" title="Leave meeting">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span class="ctrl__label">Leave</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ── Side panel (chat + participants) ────── -->
+  <aside class="sidebar" id="sidebar" data-hidden="true">
+    <!-- Tabs -->
+    <div class="sidebar__tabs">
+      <button class="sidebar__tab" data-tab="chat" id="tabChat">Chat</button>
+      <button class="sidebar__tab" data-tab="participants" id="tabParticipants">People (<span id="sidebarCount">1</span>)</button>
+      <button class="sidebar__close" id="sidebarClose" title="Close panel">✕</button>
+    </div>
+
+    <!-- Chat panel -->
+    <div class="sidebar__panel sidebar__panel--chat" id="chatPanel">
+      <div class="chat__messages" id="chatMessages"></div>
+      <form class="chat__input-bar" id="chatForm">
+        <input id="chatInput" type="text" placeholder="Type a message…" maxlength="500" autocomplete="off" />
+        <button type="submit" class="chat__send" title="Send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- Participants panel -->
+    <div class="sidebar__panel sidebar__panel--people" id="peoplePanel" hidden>
+      <!-- Waiting room section (host only) -->
+      <div class="waiting-section" id="waitingSection" hidden>
+        <div class="waiting-section__header">
+          <span>Waiting Room</span>
+          <span class="waiting-section__count" id="waitingCount">0</span>
+        </div>
+        <div class="waiting-section__list" id="waitingList"></div>
+      </div>
+
+      <!-- Host controls (host only) -->
+      <div class="host-controls" id="hostControls" hidden>
+        <button id="toggleWaitingRoomBtn" class="host-btn" title="Toggle waiting room">
+          <span>🚪 Waiting Room: <strong id="wrState">Off</strong></span>
+        </button>
+        <button id="toggleE2eeBtn" class="host-btn" title="Toggle E2EE">
+          <span>🔐 E2EE: <strong id="e2eeState">Off</strong></span>
+        </button>
+      </div>
+
+      <div class="people__list" id="peopleList"></div>
+    </div>
+  </aside>
+
+  <!-- Toast for notifications -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/room.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Render Blueprint — deploy MeetLink with one click.
+#
+# 1. Push this repo to GitHub
+# 2. In Render dashboard: New → Blueprint → select this repo
+# 3. Done. Your app will be live at https://meetlink.onrender.com
+#
+# Alternatively, use the Procfile: New → Web Service → repo → runtime Node →
+# build: npm install  /  start: node server.js
+
+services:
+  - type: web
+    name: meetlink
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /status
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.0

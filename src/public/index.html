@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeetLink — Video Conferencing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="landing">
+    <!-- ── Navbar ─────────────────────────────── -->
+    <nav class="nav">
+      <div class="nav__brand">
+        <span class="logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+          </svg>
+        </span>
+        <span class="nav__name">MeetLink</span>
+      </div>
+      <div class="nav__links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="https://github.com" target="_blank">GitHub</a>
+      </div>
+    </nav>
+
+    <!-- ── Hero ──────────────────────────────── -->
+    <section class="hero">
+      <div class="hero__content">
+        <div class="hero__badge">⚡ Peer-to-peer · No downloads · Browser-based</div>
+        <h1 class="hero__title">
+          Video meetings,<br /><span class="grad">simplified.</span>
+        </h1>
+        <p class="hero__sub">
+          Start or join a secure video call in seconds. Crystal-clear audio, HD video,
+          screen sharing, and live chat — all right in your browser. No app to install.
+        </p>
+
+        <!-- ── Action card ───────────────────── -->
+        <div class="action-card">
+          <div class="action-card__row">
+            <label class="field">
+              <span class="field__label">Your name</span>
+              <input id="nameInput" type="text" placeholder="e.g. Simegnew" maxlength="30" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="action-card__divider"><span>or</span></div>
+
+          <div class="action-card__actions">
+            <button id="createBtn" class="btn btn--primary btn--lg">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              New meeting
+            </button>
+            <div class="join-group">
+              <input id="codeInput" type="text" placeholder="Enter meeting code" maxlength="9" autocomplete="off" spellcheck="false" />
+              <button id="joinBtn" class="btn btn--secondary btn--lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                Join
+              </button>
+            </div>
+          </div>
+
+          <!-- Advanced options (for new meetings) -->
+          <div class="advanced-toggle" id="advancedToggle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+            Advanced options
+          </div>
+          <div class="advanced-panel" id="advancedPanel" hidden>
+            <label class="field">
+              <span class="field__label">Room password <span class="field__hint">(optional)</span></span>
+              <input id="passwordInput" type="text" placeholder="Leave empty for no password" maxlength="50" autocomplete="off" />
+            </label>
+            <label class="toggle-row">
+              <span class="toggle-row__label">Waiting room — host approves new participants</span>
+              <input id="waitingRoomToggle" type="checkbox" class="toggle" />
+              <span class="toggle-slider"></span>
+            </label>
+            <label class="toggle-row">
+              <span class="toggle-row__label">End-to-end encryption for chat</span>
+              <input id="e2eeToggle" type="checkbox" class="toggle" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div id="errorMsg" class="error-msg" hidden></div>
+        </div>
+      </div>
+
+      <!-- ── Illustration ────────────────────── -->
+      <div class="hero__visual">
+        <div class="mock-grid">
+          <div class="mock-tile"><div class="mock-ava">A</div></div>
+          <div class="mock-tile"><div class="mock-ava">B</div></div>
+          <div class="mock-tile"><div class="mock-ava">C</div></div>
+          <div class="mock-tile"><div class="mock-ava">D</div></div>
+        </div>
+        <div class="mock-bar">
+          <span class="mock-btn">🎤</span>
+          <span class="mock-btn">📹</span>
+          <span class="mock-btn">🖥️</span>
+          <span class="mock-btn">💬</span>
+          <span class="mock-btn mock-btn--end">Leave</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Features ──────────────────────────── -->
+    <section id="features" class="features">
+      <h2 class="section-title">Everything you need to connect</h2>
+      <div class="features__grid">
+        <div class="feature-card">
+          <div class="feature-card__icon">🎥</div>
+          <h3>HD Video & Audio</h3>
+          <p>Direct peer-to-peer WebRTC connections deliver low-latency, high-quality video and crystal-clear audio.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🖥️</div>
+          <h3>Screen Sharing</h3>
+          <p>Share your entire screen, a window, or a browser tab with one click — perfect for presentations.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">💬</div>
+          <h3>Live Chat</h3>
+          <p>Send messages to everyone in the meeting without interrupting the speaker.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🔒</div>
+          <h3>Private by Design</h3>
+          <p>Media flows directly between participants — never routed through a central server.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🔗</div>
+          <h3>Easy Invites</h3>
+          <p>Generate a shareable link or a simple meeting code. Anyone can join instantly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">📱</div>
+          <h3>Works Everywhere</h3>
+          <p>Any modern browser on desktop or mobile. No installation, no plugins, no hassle.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🔄</div>
+          <h3>TURN Relay</h3>
+          <p>Automatic NAT traversal with STUN/TURN fallback for connections behind strict firewalls.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">⏺️</div>
+          <h3>Meeting Recording</h3>
+          <p>Record the meeting locally — all participant tiles composited into a single downloadable video.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🎉</div>
+          <h3>Emoji Reactions</h3>
+          <p>Float reactions across the screen to react in real-time without unmuting.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🖼️</div>
+          <h3>Virtual Background</h3>
+          <p>Blur your background or replace it with an image — privacy without a green screen.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🚪</div>
+          <h3>Waiting Room</h3>
+          <p>The host reviews and approves each new participant before they can join the meeting.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🔑</div>
+          <h3>Password Protection</h3>
+          <p>Lock your meeting with a password so only invited people can enter.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🔐</div>
+          <h3>End-to-End Encryption</h3>
+          <p>Chat messages are encrypted in the browser — even the server can't read them.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── How it works ──────────────────────── -->
+    <section id="how" class="how">
+      <h2 class="section-title">How it works</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step__num">1</div>
+          <h3>Enter your name</h3>
+          <p>Tell us what to call you in the meeting.</p>
+        </div>
+        <div class="step">
+          <div class="step__num">2</div>
+          <h3>Create or join</h3>
+          <p>Start a new meeting to get a code, or enter one to join an existing call.</p>
+        </div>
+        <div class="step">
+          <div class="step__num">3</div>
+          <h3>Share & connect</h3>
+          <p>Send the link to your team. Grant camera/mic access and you're in.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>MeetLink — open-source WebRTC video conferencing. Built with Express, Socket.IO & WebRTC.</p>
+    </footer>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/landing.js"></script>
+</body>
+</html>

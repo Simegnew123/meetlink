@@ -1,0 +1,23 @@
+# Fly.io configuration — deploy with:
+#   flyctl launch --no-deploy   (first time, uses this file)
+#   flyctl deploy
+#
+# Note: Fly.io requires a credit card on sign-up (even for free tier).
+# If you prefer no card, use Render instead (render.yaml).
+
+app = "meetlink"
+
+[build]
+  # Dockerfile in repo root is auto-detected; this is optional:
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "3000"
+  HOST = "0.0.0.0"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
